@@ -9,9 +9,11 @@ test("has title", async ({ page }) => {
   await expect(page).toHaveTitle(/Hacker News/);
 });
 
-test.describe("Hacker News : Accessibility", () => {
+test.describe("Hacker News -", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("https://news.ycombinator.com/", { timeout: 60000});
+    await page.goto("https://news.ycombinator.com/", {
+      waitUntil: "domcontentloaded",
+      timeout: 60000});
   });
 
   test ('Check keyboard navigation', async ({ page, browserName }) =>{
@@ -94,7 +96,7 @@ expect(hasHorizontalScroll).toBe(false);
     };
 
     const score1 = await getFirstScore();
-    await page.reload({waitUntil: 'networkidle'});
+    await page.reload({waitUntil: 'domcontentloaded'});
     const score2 = await getFirstScore();
 
     expect(score2).toBeGreaterThanOrEqual(score1);
@@ -144,7 +146,7 @@ test("validate that articles are correctly sorted by date", async ({
 }) => {
   // Access the newest page
   await page.goto("https://news.ycombinator.com/newest", {
-    waitUntil: "networkidle",
+    waitUntil: "domcontentloaded",
   });
 
   let allTimestamps: string[] = [];
@@ -160,19 +162,12 @@ test("validate that articles are correctly sorted by date", async ({
     );
     allTimestamps.push(...pageTimestamps);
 
-    //filter duplicates
-    for (const time of pageTimestamps) {
-      if (!allTimestamps.includes(time)) {
-        allTimestamps.push(time);
-      }
-    }
-
     //click more when it is needed"
     if (allTimestamps.length < 100) {
-      const moreButton = await page.$(".morelink");
+      const moreButton = page.locator(".morelink");
       if (moreButton) {
         await moreButton.click();
-        await page.waitForLoadState("networkidle");
+        await page.waitForLoadState("domcontentloaded");
       } else {
         break; //when condition meet
       }
